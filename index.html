@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; font-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob: data:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'">
+<title>Đọc file PDF Word Excel</title>
+<meta name="description" content="Mở và đọc PDF, Word, Excel ngay trên điện thoại, không cần mạng">
+<meta name="theme-color" content="#0E4A54">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="vendor/phong.css">
+<link rel="stylesheet" href="kieu.css">
+</head>
+<body>
+<div id="man-chinh">
+  <header>
+    <h1>Đọc file</h1>
+    <p>PDF, Word, Excel. File chỉ nằm trong máy này, không gửi đi đâu.</p>
+    <button id="nut-cai" hidden>Cài vào màn hình chính</button>
+  </header>
+  <main>
+    <label class="mo-file">Mở file<input id="chon-tep" type="file" accept=".pdf,.docx,.doc,.xlsx,.xls,.xlsm,.xlsb,.ods,.csv,.txt,application/pdf,application/msword,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+    <section id="trong" hidden>
+      <p>File đã mở sẽ nằm ở đây để lần sau xem lại, kể cả khi mất mạng.</p>
+      <p id="cach-android">Từ Zalo hoặc Gmail: bấm Chia sẻ trên file rồi chọn <b>Đọc file</b>. Cần cài app vào màn hình chính trước.</p>
+      <p id="cach-iphone" hidden>Cài trên iPhone: trong Safari bấm nút Chia sẻ, chọn <b>Thêm vào MH chính</b>. File từ Zalo hãy lưu vào Tệp rồi bấm Mở file.</p>
+    </section>
+    <section id="da-mo" hidden>
+      <div class="hang"><h2>Đã mở</h2><button id="xoa-het" class="chu-nut">Xóa hết</button></div>
+      <div id="loc" role="group" aria-label="Lọc theo loại">
+        <button value="" aria-pressed="true">Tất cả</button><button value="pdf" aria-pressed="false">PDF</button><button value="word" aria-pressed="false">Word</button><button value="excel" aria-pressed="false">Excel</button>
+      </div>
+      <input id="loc-ten" type="search" placeholder="Tìm theo tên file" aria-label="Tìm theo tên file" hidden>
+      <ul id="ds"></ul>
+      <p id="khong-thay" hidden>Không có file nào khớp.</p>
+    </section>
+  </main>
+</div>
+
+<div id="man-xem" hidden>
+  <div id="thanh-tren">
+    <button id="nut-ve" aria-label="Quay lại"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="ten-tep"></span>
+    <button id="nut-tim" aria-label="Tìm chữ"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+    <button id="nut-chia" aria-label="Chia sẻ file"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.5l4-4 4 4M7 11H5v9h14v-9h-2"/></svg></button>
+  </div>
+  <div id="thanh-tim" hidden>
+    <form id="form-tim"><input id="o-tim" type="search" enterkeyhint="search" autocomplete="off" placeholder="Tìm, không cần gõ dấu" aria-label="Tìm chữ trong file"></form>
+    <span id="dem-tim" aria-live="polite"></span>
+    <button id="tim-truoc" aria-label="Chỗ trước"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button id="tim-sau" aria-label="Chỗ sau"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button id="tim-dong" aria-label="Đóng tìm">×</button>
+  </div>
+  <div id="hoi-doc" hidden><span id="chu-doc" aria-live="polite">Có trang là ảnh scan, cần đọc chữ trước khi tìm.</span><button id="nut-doc">Đọc chữ</button></div>
+  <div id="giua">
+    <div id="cho-khung"></div>
+    <div id="dang-mo" hidden><i></i>Đang mở file</div>
+    <div id="loi-mo" role="alert" hidden><p id="loi-chu"></p><button id="loi-ve">Về danh sách</button></div>
+  </div>
+  <div id="o-chon" hidden><b id="o-ten"></b><div><span id="o-chu"></span><code id="o-ct"></code></div></div>
+  <div id="thanh-sheet" role="tablist" aria-label="Các sheet" hidden></div>
+  <div id="thanh-duoi">
+    <button id="nut-nho" aria-label="Thu nhỏ">−</button>
+    <button id="nut-to" aria-label="Phóng to">+</button>
+    <button id="nut-trang" title="Đến trang" hidden></button>
+    <button id="nut-gian" hidden></button>
+    <button id="nut-toi" aria-pressed="false">Nền tối</button>
+  </div>
+</div>
+<div id="bao" role="status" hidden></div>
+
+<dialog id="hop-mk"><form method="dialog">
+  <h3>File có mật khẩu</h3><p id="mk-sai" class="loi" hidden>Mật khẩu chưa đúng.</p>
+  <input id="o-mk" type="password" autocomplete="off" aria-label="Mật khẩu">
+  <div class="nut-hop"><button value="mo" class="chinh">Mở</button><button value="huy">Hủy</button></div>
+</form></dialog>
+<dialog id="hop-trang"><form method="dialog">
+  <h3>Đến trang</h3><p id="tong-trang"></p>
+  <input id="o-trang" type="number" inputmode="numeric" min="1" aria-label="Số trang">
+  <div class="nut-hop"><button value="di" class="chinh">Đến</button><button value="huy" formnovalidate>Hủy</button></div>
+</form></dialog>
+<dialog id="hop-xoa"><form method="dialog">
+  <h3>Xóa danh sách đã mở?</h3><p>Chỉ xóa bản lưu trong app này. File gốc trong máy vẫn còn.</p>
+  <div class="nut-hop"><button value="xoa" class="chinh">Xóa hết</button><button value="huy">Giữ lại</button></div>
+</form></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
