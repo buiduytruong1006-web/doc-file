@@ -127,7 +127,9 @@ dialog input{width:100%;height:48px;border:1px solid var(--vien);border-radius:8
 .khung.kieu-excel{background:#fff}
 .xl-nd{position:relative;color:#000;background:#fff}
 .xl-bao{position:absolute;inset:0;pointer-events:none}
-.xl-hinh{position:absolute;z-index:1;object-fit:fill}
+.xl-hinh{position:absolute;z-index:1;transform-origin:0 0}
+.xl-hinh svg{display:block}
+.gian .noi{position:relative!important;inset:auto!important;float:none!important;margin:8px 0!important;max-width:100%;z-index:auto!important}
 .xl-lop,.xl-luoi,.xl-o,.xl-dau{position:absolute}
 .xl-luoi{left:0;top:0;overflow:hidden}
 .xl-luoi i{position:absolute;background:#DDE2E1}
